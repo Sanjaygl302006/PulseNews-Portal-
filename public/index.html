@@ -1,0 +1,311 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Global Pulse | Real-Time Journalism & Insights</title>
+  <meta name="description" content="Explore real-time journalism, in-depth analysis, technology trends, business intelligence, and world news on Global Pulse.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;0,6..72,700;1,6..72,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <!-- Top Utility Bar -->
+  <div class="top-announcement">
+    <div class="container top-bar-flex">
+      <div class="top-date-wrap">
+        <span class="live-pulse"></span>
+        <span id="current-date">Live Edition</span>
+      </div>
+      <div class="top-links">
+        <!-- Saved Bookmarks Quick Toggle -->
+        <button id="bookmarks-view-btn" class="saved-pill-btn" type="button" title="View your saved articles">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/></svg>
+          Saved (<span id="bookmarks-count">0</span>)
+        </button>
+
+        <!-- Admin New Article Modal Button -->
+        <button id="admin-open-btn" class="admin-pill-btn" type="button" aria-haspopup="dialog" aria-expanded="false">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+          New Article
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Breaking News Ticker Bar -->
+  <section class="breaking-ticker-bar" aria-label="Breaking Headlines">
+    <div class="container ticker-flex">
+      <div class="ticker-badge">
+        <span class="ticker-flash"></span>
+        BREAKING
+      </div>
+      <div class="ticker-content" id="ticker-slider">
+        <a href="#home" id="ticker-link" class="ticker-link">Loading real-time breaking headlines...</a>
+      </div>
+      <div class="ticker-controls">
+        <button id="ticker-prev" type="button" aria-label="Previous headline" title="Previous story">&lsaquo;</button>
+        <button id="ticker-toggle" type="button" aria-label="Pause/Resume ticker" title="Pause ticker">⏸</button>
+        <button id="ticker-next" type="button" aria-label="Next headline" title="Next story">&rsaquo;</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Main Site Header -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="#home" id="brand-link" aria-label="Global Pulse Homepage">
+        <svg class="brand-icon" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"/>
+          <path d="M18 14h-8"/><path d="M15 18h-5"/><path d="M10 6h8v4h-8V6Z"/>
+        </svg>
+        <span class="brand-text">Global <span class="brand-sub">Pulse</span></span>
+      </a>
+
+      <!-- Search and Theme Controls -->
+      <div class="header-tools">
+        <div class="search-box">
+          <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+          </svg>
+          <input id="news-search" type="search" placeholder="Search headlines, topics..." aria-label="Search articles" autocomplete="off">
+          <kbd class="search-shortcut" title="Press '/' to search">/</kbd>
+          <button id="search-clear-btn" class="search-clear-btn" type="button" aria-label="Clear search" hidden>&times;</button>
+        </div>
+        <button id="theme-toggle" class="theme-btn" type="button" aria-label="Toggle visual theme" title="Toggle dark/light theme">
+          <span class="theme-icon" aria-hidden="true">☀️</span>
+          <span class="theme-text sr-only">Theme</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Category Filter Bar -->
+    <nav class="category-bar" aria-label="News Categories">
+      <div class="container">
+        <div id="category-nav" class="category-scroll-list" role="tablist">
+          <!-- Dynamically populated buttons -->
+        </div>
+      </div>
+    </nav>
+  </header>
+
+  <!-- Notification Banner for System Diagnostics -->
+  <div id="status-banner" class="status-banner" hidden>
+    <div class="container banner-inner">
+      <span id="status-message"></span>
+      <button id="status-dismiss" type="button" aria-label="Dismiss message">&times;</button>
+    </div>
+  </div>
+
+  <!-- Primary Page View: Homepage / Grid -->
+  <main class="container page-content" id="home">
+    <!-- Featured Hero Story Section -->
+    <section id="featured" class="featured-section" aria-labelledby="featured-heading" hidden>
+      <div class="section-title-row">
+        <h2 id="featured-heading" class="section-badge">Top Story</h2>
+      </div>
+      <div id="featured-box" class="featured-card-wrapper"></div>
+    </section>
+
+    <!-- Content Columns: Main Articles + Sidebar -->
+    <div class="main-layout">
+      <!-- Left Column: Articles Stream -->
+      <section id="latest" class="articles-column" aria-labelledby="feed-title">
+        <div class="feed-header">
+          <div class="feed-title-wrap">
+            <h2 id="feed-title" class="feed-title">All Articles</h2>
+            <span id="article-count-badge" class="count-badge">0 stories</span>
+            <button id="saved-filter-badge" class="saved-filter-pill" type="button" hidden>
+              Showing Saved Stories &times;
+            </button>
+          </div>
+
+          <!-- Sorting Controls -->
+          <div class="sort-controls">
+            <label for="sort-select" class="sort-label">Sort by:</label>
+            <select id="sort-select" class="sort-select" aria-label="Sort articles">
+              <option value="latest">Latest First</option>
+              <option value="popular">Most Read</option>
+              <option value="oldest">Oldest First</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- News Cards Grid -->
+        <div id="grid" class="news-grid" aria-live="polite">
+          <!-- Articles injected by JavaScript -->
+        </div>
+
+        <!-- Empty Results Message -->
+        <div id="empty" class="empty-state" hidden>
+          <div class="empty-icon">🔍</div>
+          <h3 id="empty-title">No matching articles found</h3>
+          <p id="empty-desc">Try searching for a different keyword or browse through our categories.</p>
+          <button id="reset-filter-btn" class="btn-primary" type="button">Reset Filters</button>
+        </div>
+
+        <!-- Pagination Controls -->
+        <nav id="pagination-nav" class="pagination" aria-label="Articles Pagination" hidden>
+          <button id="prev-page-btn" class="page-btn" type="button" disabled>
+            &larr; Previous
+          </button>
+          <div id="page-numbers" class="page-numbers"></div>
+          <button id="next-page-btn" class="page-btn" type="button" disabled>
+            Next &rarr;
+          </button>
+        </nav>
+      </section>
+
+      <!-- Right Column: Sidebar (Trending & Info) -->
+      <aside class="sidebar-column" aria-label="Sidebar information">
+        <!-- Most Read Widget -->
+        <div class="sidebar-widget" id="popular-widget">
+          <div class="widget-header">
+            <h3 class="widget-title">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+              Trending & Popular
+            </h3>
+          </div>
+          <ol id="popular-list" class="popular-ranked-list"></ol>
+        </div>
+
+        <!-- Newsletter Subscription Mock Widget -->
+        <div class="sidebar-widget newsletter-widget">
+          <h3 class="widget-title">Daily Briefing</h3>
+          <p class="widget-desc">Get the most critical headlines and analyses delivered straight to your inbox every morning.</p>
+          <form id="newsletter-form" class="newsletter-form" onsubmit="event.preventDefault(); window.showNewsletterAlert();">
+            <input type="email" placeholder="name@example.com" required aria-label="Email address">
+            <button type="submit" class="btn-primary btn-full">Subscribe</button>
+          </form>
+          <p class="micro-note">No spam. Unsubscribe at any time.</p>
+        </div>
+
+        <!-- Portal Stats / Info Widget -->
+        <div class="sidebar-widget info-widget">
+          <h3 class="widget-title">About the Portal</h3>
+          <p class="widget-desc">A production-ready news platform prototype backed by Node.js, Express, and MySQL with parameterized SQL queries, live reader discussion, breaking news ticker, and reading bookmarks.</p>
+          <div class="badge-list">
+            <span class="tech-badge">Node.js 18+</span>
+            <span class="tech-badge">Express</span>
+            <span class="tech-badge">MySQL 8.0</span>
+            <span class="tech-badge">Interactive</span>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <!-- Reader View: Single Article Display -->
+  <main class="container page-content" id="article-view" hidden>
+    <!-- Injected dynamically via script.js -->
+  </main>
+
+  <!-- Modal Dialog: Publish / Edit Article (Admin) -->
+  <dialog id="admin-dialog" class="admin-dialog" aria-labelledby="admin-dialog-title">
+    <div class="dialog-content">
+      <div class="dialog-header">
+        <h2 id="admin-dialog-title" class="dialog-title">Publish New Article</h2>
+        <button id="dialog-close-btn" class="dialog-close-btn" type="button" aria-label="Close dialog">&times;</button>
+      </div>
+
+      <form id="article-form" class="article-form">
+        <div class="form-row">
+          <div class="form-group flex-2">
+            <label for="form-title">Article Headline <span class="req">*</span></label>
+            <input id="form-title" name="title" type="text" maxlength="250" required placeholder="e.g., Breakthrough Discovery in Green Hydrogen Storage">
+          </div>
+          <div class="form-group flex-1">
+            <label for="form-category">Category <span class="req">*</span></label>
+            <select id="form-category" name="category" required>
+              <!-- Populated dynamically -->
+            </select>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group flex-1">
+            <label for="form-author">Author Name <span class="req">*</span></label>
+            <input id="form-author" name="author" type="text" maxlength="120" required placeholder="e.g., Elena Rostova">
+          </div>
+          <div class="form-group flex-2">
+            <label for="form-image">Cover Image URL (optional)</label>
+            <input id="form-image" name="image_url" type="url" maxlength="500" placeholder="https://images.unsplash.com/...">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="form-summary">Executive Summary <span class="req">*</span> <small>(Max 500 characters)</small></label>
+          <textarea id="form-summary" name="summary" rows="2" maxlength="500" required placeholder="A concise 1-2 sentence lead summarizing the core story..."></textarea>
+        </div>
+
+        <div class="form-group">
+          <label for="form-body">Full Article Text <span class="req">*</span> <small>(Separate paragraphs with double enter)</small></label>
+          <textarea id="form-body" name="body" rows="6" required placeholder="Full narrative and body content of the report..."></textarea>
+        </div>
+
+        <div class="form-row form-checkbox-row">
+          <label class="checkbox-label">
+            <input id="form-featured" name="is_featured" type="checkbox">
+            <span>Mark as Featured Top Story</span>
+          </label>
+          <div class="read-time-hint">Estimated read time calculated automatically.</div>
+        </div>
+
+        <hr class="form-divider">
+
+        <div class="form-group">
+          <label for="form-admin-key">Admin Security Key <span class="req">*</span></label>
+          <div class="input-with-button">
+            <input id="form-admin-key" name="admin_key" type="password" required placeholder="Enter ADMIN_KEY from your .env">
+            <label class="remember-label">
+              <input id="remember-key-cb" type="checkbox">
+              <span>Save key in browser</span>
+            </label>
+          </div>
+          <p class="form-hint">Matches the <code>ADMIN_KEY</code> defined in your server's <code>.env</code> file.</p>
+        </div>
+
+        <div class="dialog-actions">
+          <button id="dialog-cancel-btn" class="btn-secondary" type="button">Cancel</button>
+          <button id="dialog-submit-btn" class="btn-primary" type="submit">
+            <span class="btn-text">Publish Article</span>
+            <span class="btn-spinner" hidden></span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </dialog>
+
+  <!-- Toast Notification Hub -->
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <!-- Site Footer -->
+  <footer class="site-footer">
+    <div class="container footer-content">
+      <div class="footer-col">
+        <h4 class="footer-heading">Global Pulse</h4>
+        <p class="footer-desc">High-performance full-stack digital news publication engineered with Node.js, Express, and MySQL.</p>
+        <p class="footer-copy">&copy; 2026 Global Pulse. All rights reserved.</p>
+      </div>
+      <div class="footer-col">
+        <h4 class="footer-heading">Sections</h4>
+        <div id="footer-categories" class="footer-links">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+      <div class="footer-col">
+        <h4 class="footer-heading">Platform Architecture</h4>
+        <ul class="footer-list">
+          <li>Parameterized MySQL queries</li>
+          <li>Live discussion comments</li>
+          <li>Audio article narration</li>
+          <li>Saved reading bookmarks</li>
+        </ul>
+      </div>
+    </div>
+  </footer>
+
+  <script src="script.js" defer></script>
+</body>
+</html>

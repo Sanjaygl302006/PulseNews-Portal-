@@ -1,0 +1,28 @@
+{
+  "name": "global-pulse",
+  "version": "1.1.0",
+  "description": "Global Pulse - Full-stack modern News Portal web application built with Node.js, Express, and MySQL.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "nodemon server.js"
+  },
+  "keywords": [
+    "news",
+    "portal",
+    "nodejs",
+    "express",
+    "mysql",
+    "rest-api"
+  ],
+  "author": "Global Pulse",
+  "license": "MIT",
+  "dependencies": {
+    "dotenv": "^16.4.5",
+    "express": "^4.19.2",
+    "mysql2": "^3.9.7"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.0"
+  }
+}
